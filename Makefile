@@ -9,6 +9,10 @@ export DATA_PATH
 
 all: up
 
+# macOS (no VM): /home/<login> does not exist there, use a folder in $HOME
+mac:
+	$(MAKE) up DATA_PATH=$(HOME)/inception-data
+
 # Build the images and start the whole stack in the background
 up: dirs secrets
 	$(COMPOSE) up -d --build
@@ -62,4 +66,4 @@ fclean: clean
 
 re: fclean all
 
-.PHONY: all up dirs secrets hosts down stop start ps logs clean fclean re
+.PHONY: all mac up dirs secrets hosts down stop start ps logs clean fclean re
