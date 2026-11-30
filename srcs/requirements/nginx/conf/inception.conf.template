@@ -1,0 +1,30 @@
+# __DOMAIN_NAME__ is replaced by the entrypoint with $DOMAIN_NAME from .env
+server {
+    listen 443 ssl;
+    listen [::]:443 ssl;
+    server_name __DOMAIN_NAME__;
+
+    ssl_certificate     /etc/nginx/ssl/inception.crt;
+    ssl_certificate_key /etc/nginx/ssl/inception.key;
+    ssl_protocols       TLSv1.2 TLSv1.3;
+
+    access_log /dev/stdout;
+    error_log  /dev/stderr;
+
+    root  /var/www/html;
+    index index.php index.html;
+
+    location / {
+        try_files $uri $uri/ /index.php?$args;
+    }
+
+    # PHP is not executed here: it is forwarded to php-fpm in the wordpress container
+    location ~ \.php$ {
+        try_files $uri =404;
+        include fastcgi_params;
+        fastcgi_pass wordpress:9000;
+        fastcgi_index index.php;
+        fastcgi_param SCRIPT_FILENAME $document_root$fastcgi_script_name;
+        fastcgi_param HTTPS on;
+    }
+}
