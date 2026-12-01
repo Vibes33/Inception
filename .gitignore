@@ -1,8 +1,6 @@
-# Credentials must never be committed
 secrets/*
 !secrets/.gitkeep
 
 .DS_Store
 
-# Local Claude Code settings
 .claude/

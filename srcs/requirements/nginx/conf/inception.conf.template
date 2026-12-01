@@ -1,4 +1,3 @@
-# __DOMAIN_NAME__ is replaced by the entrypoint with $DOMAIN_NAME from .env
 server {
     listen 443 ssl;
     listen [::]:443 ssl;
@@ -18,7 +17,6 @@ server {
         try_files $uri $uri/ /index.php?$args;
     }
 
-    # PHP is not executed here: it is forwarded to php-fpm in the wordpress container
     location ~ \.php$ {
         try_files $uri =404;
         include fastcgi_params;

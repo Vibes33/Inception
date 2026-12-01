@@ -8,8 +8,6 @@ basedir                 = /usr
 datadir                 = /var/lib/mysql
 tmpdir                  = /tmp
 
-# Listen on every interface of the container so WordPress can reach us
-# through the docker network (the port is NOT published on the host).
 bind-address            = 0.0.0.0
 port                    = 3306
 

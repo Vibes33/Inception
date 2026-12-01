@@ -1,7 +1,6 @@
 #!/bin/sh
 set -e
 
-# Passwords come from Docker secrets, never from the image or the .env file.
 DB_PASSWORD="$(cat /run/secrets/db_password)"
 WP_ADMIN_PASSWORD="$(grep '^WP_ADMIN_PASSWORD=' /run/secrets/credentials | cut -d= -f2-)"
 WP_USER_PASSWORD="$(grep '^WP_USER_PASSWORD=' /run/secrets/credentials | cut -d= -f2-)"
@@ -12,7 +11,6 @@ WP_USER_PASSWORD="$(grep '^WP_USER_PASSWORD=' /run/secrets/credentials | cut -d=
 : "${WP_ADMIN_USER:?WP_ADMIN_USER is not set}"
 : "${WP_USER:?WP_USER is not set}"
 
-# The subject forbids an administrator name containing "admin".
 if echo "$WP_ADMIN_USER" | grep -qi 'admin'; then
     echo "[wordpress] WP_ADMIN_USER must not contain 'admin'" >&2
     exit 1
@@ -20,7 +18,6 @@ fi
 
 cd /var/www/html
 
-# Wait (bounded) until MariaDB accepts our user on the WordPress database.
 tries=0
 until mariadb -h mariadb -u "$MYSQL_USER" -p"$DB_PASSWORD" -e 'SELECT 1' "$MYSQL_DATABASE" > /dev/null 2>&1; do
     tries=$((tries + 1))
@@ -32,7 +29,6 @@ until mariadb -h mariadb -u "$MYSQL_USER" -p"$DB_PASSWORD" -e 'SELECT 1' "$MYSQL
     sleep 2
 done
 
-# Each step is idempotent: safe to run again on every container start.
 if [ ! -f wp-load.php ]; then
     echo "[wordpress] downloading WordPress"
     wp core download --allow-root
@@ -67,5 +63,4 @@ fi
 
 chown -R www-data:www-data /var/www/html
 
-# Replace the shell: php-fpm runs in the foreground (-F) as PID 1.
 exec php-fpm8.2 -F

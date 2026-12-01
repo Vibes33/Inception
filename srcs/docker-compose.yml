@@ -16,7 +16,6 @@ services:
       - inception
     restart: unless-stopped
     healthcheck:
-      # TCP ping: only succeeds once the real server (not the init one) listens
       test: ["CMD-SHELL", "mariadb-admin ping -h 127.0.0.1 -u \"$$MYSQL_USER\" -p\"$$(cat /run/secrets/db_password)\" --silent"]
       interval: 5s
       timeout: 3s
@@ -62,7 +61,6 @@ networks:
     name: inception
     driver: bridge
 
-# Named volumes whose data is stored in $DATA_PATH on the host
 volumes:
   mariadb:
     name: mariadb
